@@ -4,7 +4,8 @@ from datetime import datetime, timedelta
 
 from flask import Flask, abort, g, jsonify, request, send_from_directory
 
-from . import accessibility, analyst, auth, barriers, config, db, delays, live, reliability, timeutil, transfers
+from . import (accessibility, analyst, auth, barriers, config, db, delays, live, reliability, timeutil,
+               transfers, trips)
 
 # Fixed "You are here" point so we never need to track the rider's location
 # (Location Privacy). Roughly the University Ave. / King St. area.
@@ -405,6 +406,71 @@ def create_app(db_path=None, now_fn=None):
     @auth.role_required("analyst", "admin")
     def analyst_resolution_time():
         return jsonify(analyst.resolution_time(conn(), now(), days=_int_arg("days", 90, 1, 365)))
+
+    # UI-7: saved trips, shared trips and following.
+    @app.get("/api/trips")
+    @auth.login_required
+    def list_my_trips():
+        return jsonify(trips.my_trips(conn(), g.user["id"]))
+
+    @app.post("/api/trips")
+    @auth.login_required
+    def save_trip():
+        try:
+            trip = trips.create_trip(conn(), g.user["id"], _json_body(), now())
+        except LookupError:
+            abort(404, description="Stop not found")
+        except trips.TripError as exc:
+            abort(400, description=str(exc))
+        except trips.TripLimit as exc:
+            return jsonify({"error": str(exc)}), 409
+        return jsonify(trip), 201
+
+    @app.get("/api/trips/shared")
+    def list_shared_trips():
+        viewer = auth.current_user(conn())
+        return jsonify({"trips": trips.shared_trips(
+            conn(), viewer_id=viewer["id"] if viewer else None,
+            accessible_only=accessibility.wants_accessible(request.args.get("accessible")),
+            stop_id=request.args.get("stop_id") or None)})
+
+    @app.patch("/api/trips/<int:trip_id>")
+    @auth.login_required
+    def change_trip(trip_id):
+        try:
+            return jsonify(trips.update_trip(conn(), trip_id, g.user["id"], _json_body(), now()))
+        except trips.NotOwner as exc:
+            return jsonify({"error": str(exc)}), 403
+        except LookupError as exc:
+            abort(404, description=str(exc))
+        except trips.TripError as exc:
+            abort(400, description=str(exc))
+
+    @app.delete("/api/trips/<int:trip_id>")
+    @auth.login_required
+    def remove_trip(trip_id):
+        try:
+            trips.delete_trip(conn(), trip_id, g.user["id"])
+        except trips.NotOwner as exc:
+            return jsonify({"error": str(exc)}), 403
+        except LookupError:
+            abort(404, description="Trip not found")
+        return jsonify({"ok": True})
+
+    @app.post("/api/trips/<int:trip_id>/follow")
+    @auth.login_required
+    def follow_trip(trip_id):
+        try:
+            return jsonify(trips.follow(conn(), trip_id, g.user["id"], now()))
+        except LookupError:
+            abort(404, description="Trip not found")
+        except trips.TripError as exc:
+            abort(400, description=str(exc))
+
+    @app.delete("/api/trips/<int:trip_id>/follow")
+    @auth.login_required
+    def unfollow_trip(trip_id):
+        return jsonify({"ok": True, "followers": trips.unfollow(conn(), trip_id, g.user["id"])})
 
     @app.errorhandler(400)
     @app.errorhandler(401)

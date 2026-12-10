@@ -1,4 +1,4 @@
-/* Dark theme with GRT blue. Every text colour below keeps at least 4.5:1 contrast
+/* Dark theme with GRT blue (light theme at the end of this file). Every text colour below keeps at least 4.5:1 contrast
    on its background, and status is always shown in words, never colour alone. */
 :root {
   color-scheme: dark;
@@ -27,7 +27,7 @@
   --ontime-bg: rgba(95, 227, 154, 0.13);
   --early-bg: rgba(255, 209, 102, 0.13);
   --muted-bg: rgba(167, 179, 201, 0.13);
-  --map-filter: var(--map-filter);
+  --map-filter: invert(1) hue-rotate(190deg) brightness(1.25) contrast(0.9) saturate(0.35);
   --map-chrome: rgba(11, 17, 28, 0.8);
   --radius: 12px;
 }
@@ -273,10 +273,56 @@ details.numbers dd { margin: 0; text-align: right; font-weight: 600; }
 .analyst-metric strong { display: block; font-size: 1.4rem; }
 .analyst-metric span { display: block; }
 
-/* Light mode, used when the phone or computer is set to light. Same layout, and the
-   same 4.5:1 minimum contrast, with GRT blue as the accent. */
+/* ---------- Trips (UI-7) ---------- */
+.trip-list { list-style: none; margin: 12px 0; padding: 0; }
+.trip-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.trip-card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.trip-card p { margin: 8px 0; }
+.trip-card .badges { margin-bottom: 6px; }
+.trip-line { font-size: 1rem; }
+.trip-note { border-left: 3px solid var(--accent-text); padding-left: 10px; }
+.trip-actions button, .trip-panel button.primary, .trip-panel button.secondary { margin-top: 8px; }
+.trip-panel { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.trip-panel .link-button { padding: 0; text-decoration: underline; }
+button.secondary.danger { color: var(--late); border-color: var(--late); }
+.tabbar button { font-size: 0.85rem; }
+
+/* Light mode. The Profile screen has an Appearance choice: Light (the default), Dark,
+   or Match my device. Same layout and the same 4.5:1 minimum contrast, with GRT blue
+   as the accent. The choice is stored on the device as data-theme on <html>. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9eef6;
+  --surface: #f6f8fc;
+  --card: #ffffff;
+  --card-2: #eef3fb;
+  --text: #111a2a;
+  --muted: #4c5a73;
+  --border: #cbd5e6;
+  --accent: #1259b8;
+  --accent-text: #0f4fa8;
+  --late: #a3200f;
+  --ontime: #17602f;
+  --early: #6b4b00;
+  --alert-bg: #fff4d6;
+  --alert-border: #c9a23a;
+  --alert-text: #4d3600;
+  --focus: #0b57d0;
+  --control-border: #7a879e;
+  --banner-bg: #0f3f85;
+  --banner-text: #ffffff;
+  --tabbar-bg: #ffffff;
+  --accent-hover: #0f4fa8;
+  --late-bg: #fde8e4;
+  --ontime-bg: #e0f3e7;
+  --early-bg: #fbefc9;
+  --muted-bg: #e9edf4;
+  --map-filter: none;
+  --map-chrome: rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="light"] .stop-marker { box-shadow: 0 0 0 1px var(--accent); }
 @media (prefers-color-scheme: light) {
-  :root {
+  :root[data-theme="auto"] {
     color-scheme: light;
     --bg: #e9eef6;
     --surface: #f6f8fc;
@@ -306,5 +352,5 @@ details.numbers dd { margin: 0; text-align: right; font-weight: 600; }
     --map-filter: none;
     --map-chrome: rgba(255, 255, 255, 0.85);
   }
-  .stop-marker { box-shadow: 0 0 0 1px var(--accent); }
+  :root[data-theme="auto"] .stop-marker { box-shadow: 0 0 0 1px var(--accent); }
 }

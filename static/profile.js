@@ -18,6 +18,8 @@ function setAccessibleOnly(on) {
     loadArrivals();
     loadReliability();
   }
+  // UI-7: the shared trips list follows the same setting.
+  if (typeof loadTrips === "function" && !$("screen-trips").hidden) loadTrips();
   // Re-run the transfer check if a result is showing (UI-4b).
   if (typeof checkTransfer === "function" && $("transfer-result") && !$("transfer-result").hidden) {
     $("transfer-form").requestSubmit();
@@ -60,7 +62,18 @@ function clearProfile() {
   showProfileStatus("Profile cleared.");
 }
 
+// Appearance: light, dark, or match the device. Saved on this device only.
+const THEME_KEY = "wimi.theme";
+
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* still applies for this visit */ }
+}
+
 function initProfile() {
+  $("theme-choice").value = document.documentElement.getAttribute("data-theme") || "light";
+  $("theme-choice").addEventListener("change", () => setTheme($("theme-choice").value));
+
   document.querySelectorAll("[data-accessible-toggle]").forEach((box) =>
     box.addEventListener("change", () => setAccessibleOnly(box.checked)));
   $("profile-form").addEventListener("submit", saveProfile);
