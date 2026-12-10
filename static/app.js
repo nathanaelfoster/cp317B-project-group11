@@ -41,6 +41,7 @@ function showScreen(name) {
 if (name === "analyst" && typeof loadAnalystReports === "function") {
   loadAnalystReports();
 }
+  if (name === "trips" && typeof loadTrips === "function") loadTrips();
   if (name === "map" && state.map) setTimeout(() => state.map.invalidateSize(), 0);
   $("main").focus();
 }
@@ -217,7 +218,7 @@ function arrivalCard(group) {
         el("span", { class: "cancelled-time" }, fmtTime(a.scheduled)))
     : el("span", { class: "muted small arrival-when" },
         ...(a.live
-          ? [el("span", {}, `Arrives ${fmtTime(a.expected)}`), el("span", {}, ` · scheduled ${fmtTime(a.scheduled)}`)]
+          ? [el("span", {}, `Arrives ${fmtTime(a.expected)}`), el("span", {}, ` (scheduled ${fmtTime(a.scheduled)})`)]
           : [el("span", {}, `Scheduled ${fmtTime(a.scheduled)}`)]));
 
   const card = el("li", { class: "arrival-card" },

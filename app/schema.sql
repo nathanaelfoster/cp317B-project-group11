@@ -139,3 +139,30 @@ CREATE TABLE IF NOT EXISTS report_status_history (
     changed_by INTEGER REFERENCES users(id),
     changed_at TEXT NOT NULL
 );
+
+-- UI-7: trips a rider saves, can share with other riders, and that others can follow.
+-- A trip is one connection: the stop where the rider switches and the two buses.
+CREATE TABLE IF NOT EXISTS saved_trips (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id         INTEGER NOT NULL REFERENCES users(id),
+    name            TEXT NOT NULL,            -- 1 to 60 characters
+    stop_id         TEXT NOT NULL REFERENCES stops(stop_id),
+    from_route      TEXT NOT NULL REFERENCES routes(route_id),
+    from_headsign   TEXT,
+    to_route        TEXT NOT NULL REFERENCES routes(route_id),
+    to_headsign     TEXT,
+    accessible_only INTEGER NOT NULL DEFAULT 0,
+    note            TEXT,                     -- up to 200 characters
+    shared          INTEGER NOT NULL DEFAULT 0,  -- 1 lists it for every rider
+    created_at      TEXT NOT NULL,            -- ISO 8601 with offset
+    updated_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_trips_user ON saved_trips(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_trips_shared ON saved_trips(shared, stop_id);
+
+CREATE TABLE IF NOT EXISTS trip_follows (
+    trip_id    INTEGER NOT NULL REFERENCES saved_trips(id),
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (trip_id, user_id)
+);

@@ -1,4 +1,4 @@
-/* Dark theme with GRT blue. Every text colour below keeps at least 4.5:1 contrast
+/* Dark theme with GRT blue (light theme at the end of this file). Every text colour below keeps at least 4.5:1 contrast
    on its background, and status is always shown in words, never colour alone. */
 :root {
   color-scheme: dark;
@@ -18,6 +18,17 @@
   --alert-border: #b8892b;
   --alert-text: #ffe2a0;
   --focus: #9cc8ff;
+  --control-border: #5a6a8c;
+  --banner-bg: #0a2a57;
+  --banner-text: #dbe9ff;
+  --tabbar-bg: #0a0f19;
+  --accent-hover: #2a7be4;
+  --late-bg: rgba(255, 148, 133, 0.13);
+  --ontime-bg: rgba(95, 227, 154, 0.13);
+  --early-bg: rgba(255, 209, 102, 0.13);
+  --muted-bg: rgba(167, 179, 201, 0.13);
+  --map-filter: invert(1) hue-rotate(190deg) brightness(1.25) contrast(0.9) saturate(0.35);
+  --map-chrome: rgba(11, 17, 28, 0.8);
   --radius: 12px;
 }
 * { box-sizing: border-box; }
@@ -51,7 +62,7 @@ h2 { font-size: 0.85rem; margin: 24px 0 10px; color: var(--muted); text-transfor
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
 
-.banner { padding: 8px 16px; background: #0a2a57; color: #dbe9ff; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+.banner { padding: 8px 16px; background: var(--banner-bg); color: var(--banner-text); font-size: 0.85rem; border-bottom: 1px solid var(--border); }
 .banner.warn { background: var(--alert-bg); color: var(--alert-text); border-bottom: 1px solid var(--alert-border); }
 
 /* ---------- Form controls ---------- */
@@ -61,7 +72,7 @@ input[type="search"], input[type="text"], input[type="password"], textarea, sele
   padding: 11px 12px;
   font: inherit;
   font-size: 1rem;
-  border: 1px solid #5a6a8c;
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   background: var(--card);
   color: var(--text);
@@ -75,8 +86,8 @@ button.primary, button.secondary {
   font: inherit; font-weight: 700; border-radius: var(--radius); cursor: pointer;
 }
 button.primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
-button.primary:hover { background: #2a7be4; }
-button.secondary { background: transparent; color: var(--text); border: 1px solid #5a6a8c; }
+button.primary:hover { background: var(--accent-hover); }
+button.secondary { background: transparent; color: var(--text); border: 1px solid var(--control-border); }
 button.secondary:hover { background: var(--card); }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 .link-button { background: none; border: none; padding: 6px 0; font: inherit; color: var(--accent-text); cursor: pointer; }
@@ -85,8 +96,8 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 #map { height: 260px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden; }
 .map-fallback { padding: 16px; color: var(--muted); }
 /* Darken the standard map tiles so the map matches the theme. */
-#map .leaflet-tile-pane { filter: invert(1) hue-rotate(190deg) brightness(1.25) contrast(0.9) saturate(0.35); }
-#map .leaflet-control-attribution { background: rgba(11, 17, 28, 0.8); color: var(--muted); }
+#map .leaflet-tile-pane { filter: var(--map-filter); }
+#map .leaflet-control-attribution { background: var(--map-chrome); color: var(--muted); }
 #map .leaflet-control-attribution a { color: var(--accent-text); }
 #map .leaflet-bar a { background: var(--card); color: var(--text); border-bottom-color: var(--border); }
 #map .leaflet-bar a:hover { background: var(--card-2); }
@@ -122,7 +133,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ---------- Stop screen ---------- */
 .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.badge { border: 1px solid #5a6a8c; border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; }
+.badge { border: 1px solid var(--control-border); border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; }
 .badge.warn { border-style: dashed; border-color: var(--late); color: var(--late); }
 
 .alert { background: var(--alert-bg); border: 1px solid var(--alert-border); border-radius: var(--radius); padding: 10px 12px; margin: 8px 0; }
@@ -164,10 +175,10 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .status.early { color: var(--early); }
 .status.cancelled { color: var(--late); text-decoration: none; }
 .status.scheduled { color: var(--muted); }
-.pill.late, .pill.cancelled { background: rgba(255, 148, 133, 0.13); }
-.pill.ontime { background: rgba(95, 227, 154, 0.13); }
-.pill.early { background: rgba(255, 209, 102, 0.13); }
-.pill.scheduled { background: rgba(167, 179, 201, 0.13); }
+.pill.late, .pill.cancelled { background: var(--late-bg); }
+.pill.ontime { background: var(--ontime-bg); }
+.pill.early { background: var(--early-bg); }
+.pill.scheduled { background: var(--muted-bg); }
 .cancelled-time { text-decoration: line-through; }
 
 .detour-tag { display: inline-block; background: var(--alert-bg); color: var(--alert-text); border-color: var(--alert-border); }
@@ -195,7 +206,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 440px;
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  background: #0a0f19; border-top: 1px solid var(--border);
+  background: var(--tabbar-bg); border-top: 1px solid var(--border);
 }
 .tabbar button { padding: 14px 0 16px; border: none; border-top: 3px solid transparent; background: none; font: inherit; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
 .tabbar button[aria-current="page"] { color: var(--text); font-weight: 700; border-top-color: var(--accent-text); }
@@ -261,3 +272,85 @@ details.numbers dd { margin: 0; text-align: right; font-weight: 600; }
 .analyst-metric { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 6px; text-align: center; }
 .analyst-metric strong { display: block; font-size: 1.4rem; }
 .analyst-metric span { display: block; }
+
+/* ---------- Trips (UI-7) ---------- */
+.trip-list { list-style: none; margin: 12px 0; padding: 0; }
+.trip-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.trip-card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.trip-card p { margin: 8px 0; }
+.trip-card .badges { margin-bottom: 6px; }
+.trip-line { font-size: 1rem; }
+.trip-note { border-left: 3px solid var(--accent-text); padding-left: 10px; }
+.trip-actions button, .trip-panel button.primary, .trip-panel button.secondary { margin-top: 8px; }
+.trip-panel { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.trip-panel .link-button { padding: 0; text-decoration: underline; }
+button.secondary.danger { color: var(--late); border-color: var(--late); }
+.tabbar button { font-size: 0.85rem; }
+
+/* Light mode. The Profile screen has an Appearance choice: Light (the default), Dark,
+   or Match my device. Same layout and the same 4.5:1 minimum contrast, with GRT blue
+   as the accent. The choice is stored on the device as data-theme on <html>. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9eef6;
+  --surface: #f6f8fc;
+  --card: #ffffff;
+  --card-2: #eef3fb;
+  --text: #111a2a;
+  --muted: #4c5a73;
+  --border: #cbd5e6;
+  --accent: #1259b8;
+  --accent-text: #0f4fa8;
+  --late: #a3200f;
+  --ontime: #17602f;
+  --early: #6b4b00;
+  --alert-bg: #fff4d6;
+  --alert-border: #c9a23a;
+  --alert-text: #4d3600;
+  --focus: #0b57d0;
+  --control-border: #7a879e;
+  --banner-bg: #0f3f85;
+  --banner-text: #ffffff;
+  --tabbar-bg: #ffffff;
+  --accent-hover: #0f4fa8;
+  --late-bg: #fde8e4;
+  --ontime-bg: #e0f3e7;
+  --early-bg: #fbefc9;
+  --muted-bg: #e9edf4;
+  --map-filter: none;
+  --map-chrome: rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="light"] .stop-marker { box-shadow: 0 0 0 1px var(--accent); }
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    color-scheme: light;
+    --bg: #e9eef6;
+    --surface: #f6f8fc;
+    --card: #ffffff;
+    --card-2: #eef3fb;
+    --text: #111a2a;
+    --muted: #4c5a73;
+    --border: #cbd5e6;
+    --accent: #1259b8;
+    --accent-text: #0f4fa8;
+    --late: #a3200f;
+    --ontime: #17602f;
+    --early: #6b4b00;
+    --alert-bg: #fff4d6;
+    --alert-border: #c9a23a;
+    --alert-text: #4d3600;
+    --focus: #0b57d0;
+    --control-border: #7a879e;
+    --banner-bg: #0f3f85;
+    --banner-text: #ffffff;
+    --tabbar-bg: #ffffff;
+    --accent-hover: #0f4fa8;
+    --late-bg: #fde8e4;
+    --ontime-bg: #e0f3e7;
+    --early-bg: #fbefc9;
+    --muted-bg: #e9edf4;
+    --map-filter: none;
+    --map-chrome: rgba(255, 255, 255, 0.85);
+  }
+  :root[data-theme="auto"] .stop-marker { box-shadow: 0 0 0 1px var(--accent); }
+}

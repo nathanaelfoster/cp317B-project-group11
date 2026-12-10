@@ -1,7 +1,7 @@
 """Start the prototype: set up the database if needed, start the collector, serve the app.
 
     python run.py                 # sample mode, http://localhost:5000
-    python run.py --reset         # rebuild the sample database, demo accounts and reports
+    python run.py --reset         # rebuild the sample database, demo accounts, reports and trips
     WIMI_MODE=live python run.py  # use GRT's live feeds (see README)
 """
 import argparse
@@ -14,6 +14,7 @@ from app.api import create_app
 from app.collector import Collector, collect_once, default_source
 from app.gtfs_loader import load_gtfs
 from app.simulate import seed_history
+from app.trips import seed_demo_trips
 
 
 def setup(reset=False):
@@ -35,6 +36,9 @@ def setup(reset=False):
         # UI-6a: demo barrier reports for the stop screen and REP-4a analyst reports.
         n = seed_demo_reports(conn, timeutil.now_local())
         logging.info("Seeded %d demo barrier reports", n)
+        # UI-7: the demo rider's three shared trips.
+        n = seed_demo_trips(conn, timeutil.now_local())
+        logging.info("Seeded %d demo shared trips", n)
     collect_once(conn, default_source())  # so the first page load has live data
     conn.close()
 
