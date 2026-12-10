@@ -41,6 +41,7 @@ function showScreen(name) {
 if (name === "analyst" && typeof loadAnalystReports === "function") {
   loadAnalystReports();
 }
+  if (name === "trips" && typeof loadTrips === "function") loadTrips();
   if (name === "map" && state.map) setTimeout(() => state.map.invalidateSize(), 0);
   $("main").focus();
 }

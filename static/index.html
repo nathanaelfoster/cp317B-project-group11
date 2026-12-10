@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Will I Make It?</title>
+  <script>
+    // Appearance: light unless the rider picked dark or "match my device" on the Profile screen.
+    (function () {
+      var theme = "light";
+      try { theme = localStorage.getItem("wimi.theme") || "light"; } catch (e) { /* storage blocked */ }
+      document.documentElement.setAttribute("data-theme", ["light", "dark", "auto"].indexOf(theme) >= 0 ? theme : "light");
+    })();
+  </script>
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -111,6 +119,34 @@
           <button class="primary" type="submit">Check my transfer</button>
         </form>
         <div id="transfer-result" class="result" aria-live="polite" hidden></div>
+      </section>
+      <!-- UI-7: saved trips, shared trips and following -->
+      <section id="screen-trips" class="screen" hidden aria-labelledby="trips-title">
+        <h1 id="trips-title">Trips</h1>
+        <p class="muted small">Save the connections you make often, share them with other riders,
+          and follow trips riders have shared.</p>
+        <p id="trips-message" class="notice" role="status" tabindex="-1" hidden></p>
+
+        <div id="trips-login">
+          <p>Log in to save your own trips and follow shared ones.</p>
+          <button class="secondary" type="button" data-tab="profile">Go to Profile</button>
+        </div>
+
+        <div id="trips-mine-section" hidden>
+          <h2>My trips</h2>
+          <ul id="trips-mine" class="trip-list" aria-live="polite"></ul>
+          <button class="secondary" type="button" data-tab="transfers">Add a trip from the transfer check</button>
+
+          <h2>Trips I follow</h2>
+          <ul id="trips-following" class="trip-list" aria-live="polite"></ul>
+        </div>
+
+        <h2>Shared by riders</h2>
+        <label class="checkbox small">
+          <input id="trips-accessible-only" type="checkbox" data-accessible-toggle>
+          Accessible trips only
+        </label>
+        <ul id="trips-shared" class="trip-list" aria-live="polite"></ul>
       </section>
       <section id="screen-report" class="screen" hidden aria-labelledby="report-title">
   <h1 id="report-title">Report a barrier</h1>
@@ -232,6 +268,15 @@
           <button id="profile-clear" class="secondary" type="button">Clear profile</button>
         </form>
         <p id="profile-status" class="notice" role="status" hidden></p>
+
+        <hr class="section-divider">
+        <h2>Appearance</h2>
+        <label for="theme-choice" class="field-label">Colours</label>
+        <select id="theme-choice">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="auto">Match my device</option>
+        </select>
         <!-- UI-6b: authentication -->
 <hr class="section-divider">
 
@@ -284,6 +329,7 @@
     <nav class="tabbar" aria-label="Main">
       <button type="button" data-tab="map" aria-current="page">Map</button>
       <button type="button" data-tab="transfers">Transfers</button>
+      <button type="button" data-tab="trips">Trips</button>
       <button type="button" data-tab="report">Report</button>
       <button type="button" data-tab="profile">Profile</button>
       <button id="analyst-tab" type="button"
@@ -298,5 +344,6 @@
   <script src="/static/auth.js"></script>
   <script src="/static/reports.js"></script>
   <script src="/static/analyst.js"></script>
+  <script src="/static/trips.js"></script>
 </body>
 </html>

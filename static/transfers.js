@@ -201,6 +201,9 @@ function renderTransferResult(r) {
     body.push(details);
   }
 
+  // UI-7: save this connection as a trip, or update the saved trip it was opened from.
+  if (typeof tripSavePanel === "function") body.push(tripSavePanel());
+
   result.className = `result ${v.cls}`;
   result.replaceChildren(...body);
   result.hidden = false;
